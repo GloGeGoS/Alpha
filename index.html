@@ -105,7 +105,7 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
   <div class="panel shell7">
    <div class="bar between"><div class="row grow"><strong class="tMark">›_</strong><b class="ellipsis" id="tFile"></b></div><button class="ghost" id="tClear">Temizle</button></div>
    <div id="tLog" role="log" aria-live="polite"></div>
-   <form id="tForm" class="row"><b class="ok">›</b><input id="tInput" maxlength="128" placeholder="Komut yaz" autocomplete="off" autocapitalize="off" aria-label="Terminal komutu" spellcheck="false"><button class="primary">Çalıştır</button></form>
+   <form id="tForm" class="row"><b class="ok">›</b><input id="tInput" autocorrect="off" maxlength="128" placeholder="Komut yaz" autocomplete="off" autocapitalize="off" aria-label="Terminal komutu" spellcheck="false"><button class="primary">Çalıştır</button></form>
    <div class="row wrap" id="shortcuts"></div>
   </div>
   <div class="panel padded">
@@ -145,7 +145,9 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
  <label>İşlem<select id="rAct"><option value="install">Program kur</option><option value="launch">Kur ve çalıştır</option><option value="remove">Programı sil</option><option value="reply">Mesaj göster</option><option value="start">Botu başlat</option><option value="stop">Botu durdur</option><option value="restart">Botu yeniden başlat</option><option value="report">Sistem raporu göster</option></select></label>
  <label id="rNameBox">Program adı<input id="rName" maxlength="40" placeholder="Örn. Pulse"></label>
  <label id="rModeBox">Program işlevi<select id="rMode"><option value="report">Sistem raporu</option><option value="usage">Vfr ölçümü</option><option value="file">Dosya bilgisi</option><option value="time">Çalışma süresi</option><option value="message">Özel metin</option></select></label>
- <label id="rTextBox">Çıktı<input id="rText" maxlength="240" placeholder="Terminalde gösterilecek metin"></label>
+ </div><div class="rFields" id="rOutputs">
+ <label id="rInstallBox">Kurulum mesajı<input id="rInstall" maxlength="240" placeholder="Örn. Pulse kuruldu."></label>
+ <label id="rTextBox"><span id="rTextTitle">Çalıştırma mesajı</span><input id="rText" maxlength="240" placeholder="Örn. Pulse hazır."></label>
  </div>
  <div class="row wrap"><button id="rSave" class="primary">Komut ekle</button><button type="button" id="rCancel" hidden>Vazgeç</button><small id="rInfo" role="status"></small></div>
  </form>
@@ -1015,6 +1017,7 @@ function allRules7(){
  return [...new Map(data.map(r=>[norm7(r.key),r])).values()];
 }
 function catalog7(){
+ if(!admin)return base7.map(p=>allRules7().filter(r=>['launch','install'].includes(r.action)&&norm7(r.name)===norm7(p.name)).at(-1)||p);
  const custom=allRules7().filter(x=>['launch','install'].includes(x.action));
  return [...new Map([...base7,...custom].map(x=>[norm7(x.name),x])).values()];
 }
@@ -1030,7 +1033,7 @@ function render7(){
  if(!installed.length)$('pList').append(element7('p',docFile?'Kurulu program yok.':'Program kurmak için Bot panelinden dosya aç.','muted tEmpty'));
  for(const x of available)item7('pCatalog',x.name,modes7[x.mode],button7('Kur',()=>execute7('kur '+x.name,true),'primary'));
  if(!available.length)$('pCatalog').append(element7('p','Tüm programlar kurulu.','muted tEmpty'));
- for(const key of ['yardım','durum','vfr','programlar',...allRules7().map(x=>x.key)]){
+ for(const key of ['yardım','durum','vfr','programlar',...(admin?allRules7().map(x=>x.key):[])]){
   $('shortcuts').append(button7(key,()=>{$('tInput').value=key;$('tInput').focus()}));
  }
 }
@@ -1043,7 +1046,11 @@ function report7(mode,message){
  lines7(({usage:vfr,file,time:up,message:message||'Tamamlandı.',report:[state,vfr,up,file].join('\n')})[mode]||state);
 }
 function program7(x){
- lines7(x.name+' çalıştırıldı.','ok');report7(x.mode,x.text);log(x.name+' çalıştırıldı.');
+ const live=allRules7().filter(r=>['launch','install'].includes(r.action)&&norm7(r.name)===norm7(x.name));
+ const current=live.find(r=>x.binding&&norm7(r.key)===x.binding)||live.at(-1)||x;
+ const output=current.text||x.name+' çalıştırıldı.';
+ lines7(output,'ok');if(current.mode!=='message')report7(current.mode);
+ log(output);
 }
 async function setProgram7(c,bot,program,remove=false){
  if(!bot)throw new Error('Önce Bot panelinden bir dosya aç.');
@@ -1056,13 +1063,13 @@ async function setProgram7(c,bot,program,remove=false){
   if(remove&&list.length===arr.length)throw new Error('Program kurulu değil.');
   if(!remove){
    if(list.length>=250)throw new Error('Program sınırına ulaşıldı.');
-   list.push({bot,name:program.name,mode:program.mode,text:program.text||''});
+   list.push({bot,name:program.name,mode:program.mode,text:program.text||'',binding:program.key?norm7(program.key):''});
   }
   tx.set(ref,{apps:list});return list;
  }));
  if(c!==cloud||docFile?.name!==bot)return false;
  c.apps7=next;render7();
- const msg=program.name+(remove?' silindi.':' kuruldu.');
+ const msg=remove?program.name+' silindi.':program.install||program.name+' kuruldu.';
  lines7(msg,'ok');log(msg);return true;
 }
 function botAction7(action){
@@ -1077,21 +1084,24 @@ async function execute7(raw,manual=false){
  if(!c||busy7||!raw.trim())return;
  busy7=true;$('tForm').querySelector('button').disabled=true;
  const input=raw.trim().replace(/\s+/g,' '),key=norm7(input);
- history7.push(input);if(history7.length>60)history7.shift();pos7=history7.length;
- lines7('› '+input,'tEcho');
+ const r=!manual&&allRules7().find(x=>norm7(x.key)===key);
+ if(admin||!r){
+  history7.push(input);if(history7.length>60)history7.shift();
+  lines7('› '+input,'tEcho');
+ }
+ pos7=history7.length;
  try{
-  const r=!manual&&allRules7().find(x=>norm7(x.key)===key);
   if(r){
    if(r.action==='reply')return lines7(r.text);
    if(r.action==='report')return report7('report');
    if(['start','stop','restart'].includes(r.action))return botAction7(r.action);
-   if(await setProgram7(c,bot,r,r.action==='remove')&&r.action==='launch')program7(r);
+   if(await setProgram7(c,bot,r,r.action==='remove')&&r.action==='launch')program7({...r,binding:norm7(r.key)});
    return;
   }
   if(['temizle','clear'].includes(key))return $('tLog').replaceChildren();
   if(['yardim','help'].includes(key)){
    lines7('durum · sistem · vfr · başlat · durdur · yeniden başlat\nprogramlar · kur <ad> · çalıştır <ad> · sil <ad> · temizle\nÖrnek   kur Pulse  →  çalıştır Pulse');
-   if(allRules7().length)lines7('Komutlar  '+allRules7().map(x=>x.key).join(' · '));return;
+   if(admin&&allRules7().length)lines7('Komutlar  '+allRules7().map(x=>x.key).join(' · '));return;
   }
   if(['durum','sistem','vfr'].includes(key))return report7(key==='vfr'?'usage':key==='sistem'?'report':'state');
   if(['başlat','baslat','start'].includes(key))return botAction7('start');
@@ -1130,9 +1140,11 @@ $('terminalTab').onclick=()=>{
 };
 function form7(){
  const action=$('rAct').value,create=['install','launch'].includes(action);
- const name=create||action==='remove',text=action==='reply'||create&&$('rMode').value==='message';
+ const name=create||action==='remove',text=action==='reply'||create;
+ show('rOutputs',text);show('rInstallBox',create);
+ txt('rTextTitle',create?'Çalıştırma mesajı':'Çıktı');
  show('rNameBox',name);show('rModeBox',create);show('rTextBox',text);
- $('rName').required=name;$('rText').required=text;
+ $('rName').required=name;$('rText').required=action==='reply'||(create&&$('rMode').value==='message');
 }
 function reset7(){
  editing7='';$('rForm').reset();form7();show('rCancel',false);txt('rSave','Komut ekle');
@@ -1140,7 +1152,7 @@ function reset7(){
 $('rAct').onchange=$('rMode').onchange=form7;$('rCancel').onclick=reset7;
 function edit7(r){
  editing7=norm7(r.key);
- for(const k of ['key','name','mode','text'])$('r'+k[0].toUpperCase()+k.slice(1)).value=r[k]||'';
+ for(const k of ['key','name','mode','install','text'])$('r'+k[0].toUpperCase()+k.slice(1)).value=r[k]||'';
  $('rAct').value=r.action;form7();show('rCancel');txt('rSave','Kaydet');$('rKey').focus();
 }
 function list7(){
@@ -1149,7 +1161,7 @@ function list7(){
  $('rList').replaceChildren();
  for(const r of list){
   const type=[...$('rAct').options].find(x=>x.value===r.action)?.textContent||'';
-  item7('rList',r.key,[type,r.name,r.text].filter(Boolean).join(' · '),button7('Düzenle',()=>edit7(r)),button7('Sil',()=>{if(confirm('“'+r.key+'” komutu silinsin mi?'))save7(null,norm7(r.key))},'danger'));
+  item7('rList',r.key,[type,r.name,r.install,r.text].filter(Boolean).join(' · '),button7('Düzenle',()=>edit7(r)),button7('Sil',()=>{if(confirm('“'+r.key+'” komutu silinsin mi?'))save7(null,norm7(r.key))},'danger'));
  }
 }
 function data7(snap){
@@ -1201,7 +1213,7 @@ async function save7(rule,old){
 $('rForm').onsubmit=e=>{
  e.preventDefault();if(!admin)return;
  const clean=id=>$(id).value.trim().replace(/\s+/g,' ');
- const rule={key:clean('rKey'),action:$('rAct').value,name:$('rName').required?clean('rName'):'',mode:$('rMode').value,text:$('rText').required?clean('rText'):''};
+ const rule={key:clean('rKey'),action:$('rAct').value,name:$('rName').required?clean('rName'):'',mode:$('rMode').value,install:$('rInstallBox').hidden?'':clean('rInstall'),text:$('rTextBox').hidden?'':clean('rText')};
  if(!rule.key||$('rName').required&&!rule.name||$('rText').required&&!rule.text)return txt('rInfo','Eksik alanları doldur.');
  if(built7.includes(norm7(rule.key)))return txt('rInfo','Bu komut sistemde kullanılıyor.');
  save7(rule,editing7);
