@@ -44,30 +44,31 @@ aside{display:grid;gap:16px}.botHead{display:flex;align-items:center;gap:13px}.b
 @keyframes alarmPulse{50%{border-color:#ff3046;box-shadow:0 0 26px #ff30466b,inset 0 0 20px #ff384725}}
 @media(prefers-reduced-motion:reduce){#vfrCard.sounding{animation:none}}
 dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #36465d;background:#111b2a;color:inherit;max-height:90dvh;overflow:auto}dialog::backdrop{background:#050a12bf}dialog p{margin:14px 0}dialog input{margin-top:7px}dialog label{margin-top:14px}dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;background:#070d17;border-radius:8px;padding:12px;font-size:12px;line-height:1.5}dialog summary{cursor:pointer;margin:16px 0 8px;color:#a7c3f9}#backupBtn{padding:7px}#backupStatus{overflow-wrap:anywhere}#backupStatus.fail{color:#ff8798}@media(max-width:480px){#backupBtn span{display:none}.identity .userName{max-width:92px}}
+.netinfo{margin-bottom:12px;gap:10px;font-size:13px}.netinfo button{padding:6px 12px}.editor.full{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;min-height:0;z-index:60;border-radius:0;background:#101725}.fullMode{overflow:hidden}.editor.fit #nums{display:none}.editor.fit #src{left:0;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:hidden}.toolbar{flex-wrap:wrap}.toolbar button{white-space:nowrap}#fit[aria-pressed=true]{background:#264873;color:#fff}.editor.full .bar{flex-wrap:wrap}.editor.full .tools{flex-shrink:0} .editor.full .code{min-height:0} @media(max-width:560px){.editor .bar{padding:10px;gap:8px}.editor .bar>.grow{width:100%;flex-basis:100%}.toolbar{gap:5px}.toolbar button{padding:8px 9px;font-size:12px}.editor.full .footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}.editor.full .tools{padding:6px 10px}.editor.full #src{font-size:12px}}
 </style></head><body>
 <div id="authView">
  <section class="scene"><div class="brand"><span class="mark"></span>Alpha</div><canvas id="art" aria-hidden="true"></canvas></section>
  <section class="login"><div>
-  <h1 id="authTitle">Giriş yap</h1><p class="muted" id="authDesc">Botlarını yönetmek için giriş yap.</p>
+  <h1 id="authTitle">Giriş yap</h1><p class="muted" id="authDesc">Botlarına her cihazdan aynı hesapla eriş.</p>
   <form id="loginForm">
   <label>Kullanıcı adı<span class="field"><i data-i="user"></i><input id="username" placeholder="Kullanıcı adın" autocomplete="username" required maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocapitalize="none" spellcheck="false"></span></label>
   <label>Şifre<span class="field"><i data-i="lock"></i><input type="password" id="pw" placeholder="Şifren" autocomplete="current-password" required minlength="1" maxlength="128"><button type="button" class="ghost" id="eye" aria-label="Şifreyi göster"><i data-i="eye"></i></button></span></label>
   <button type="submit" class="primary" id="loginBtn">Giriş yap</button></form>
   <p id="authError" class="msg" role="alert"></p>
-  <p class="localNote" id="localNote">İlk girişte bu tarayıcıda profilin oluşturulur.</p>
+  <p class="localNote" id="localNote">Yeni kullanıcı adları ilk girişte kaydedilir. Şifren en az 6 karakter olmalı.</p>
  </div></section>
 </div>
 <div id="app" hidden>
 <header><div class="brand"><span class="mark"></span>Alpha</div>
 <nav><button id="workTab" class="active"><i data-i="code"></i>Bot paneli</button><button id="adminTab" hidden><i data-i="sliders"></i>Yönetim</button></nav>
-<div class="identity row"><button id="backupBtn" class="ghost" title="Yedekleme" aria-label="Yedekleme"><i data-i="upload"></i><span>Yedek</span></button><span class="avatar" id="avatar"></span><b class="userName ellipsis" id="who"></b><button id="logout" class="ghost" aria-label="Çıkış yap" title="Çıkış yap"><i data-i="exit"></i></button></div></header>
-<main>
+<div class="identity row"><button id="changePass" class="ghost" title="Şifre değiştir" aria-label="Şifre değiştir"><i data-i="lock"></i></button><span class="avatar" id="avatar"></span><b class="userName ellipsis" id="who"></b><button id="logout" class="ghost" aria-label="Çıkış yap" title="Çıkış yap"><i data-i="exit"></i></button></div></header>
+<main><div class="netinfo row wrap" id="noticeBar" hidden><span class="warn" id="networkInfo" role="status"></span><button id="retry" hidden>Tekrar dene</button><div class="row wrap" id="resolve" hidden><button id="pushBackup">Bu cihazdaki dosyayı kullan</button><button id="pullBackup">Kayıtlı dosyayı aç</button></div></div>
 <div id="work">
 <div class="between heading"><h1>Bot paneli</h1><span id="connection" class="badge"></span></div>
 <div class="layout">
 <section class="editor panel" id="editor">
 <div class="bar between"><div class="row grow"><i class="file" data-i="file"></i><span class="name ellipsis" id="fileName">Kod editörü</span><span id="dirty" class="warn" hidden>●</span></div>
-<div class="row toolbar"><button id="open" aria-label="Dosya aç" title="Dosya aç"><i data-i="folder"></i><span class="label">Dosya aç</span></button><button id="save" aria-label="Kaydet" title="Kaydet" class="primary" disabled><i data-i="save"></i><span class="label">Kaydet</span></button><button id="down" title="Dosyayı indir" aria-label="Dosyayı indir" disabled><i data-i="download"></i></button><input type="file" id="upload" hidden></div></div>
+<div class="row toolbar"><button id="fit" title="Uzun satırları ekrana sığdır" aria-pressed="false">Sığdır</button><button id="full" aria-pressed="false">Tam ekran</button><button id="open" aria-label="Dosya aç" title="Dosya aç"><i data-i="folder"></i><span class="label">Dosya aç</span></button><button id="save" aria-label="Kaydet" title="Kaydet" class="primary" disabled><i data-i="save"></i><span class="label">Kaydet</span></button><button id="down" title="Dosyayı indir" aria-label="Dosyayı indir" disabled><i data-i="download"></i></button><input type="file" id="upload" hidden></div></div>
 <div class="tools" id="tools" hidden>
 <input id="query" placeholder="Kodda ara" aria-label="Kodda ara"><button id="find" aria-label="Sonraki eşleşme"><i data-i="search"></i></button>
 <span class="grow"></span><input id="jump" type="number" min="1" placeholder="Satır" aria-label="Satır numarası"><button id="go">Git</button></div>
@@ -87,7 +88,7 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
 <div style="margin-top:8px"><span class="metric" id="used">0,00</span><small id="capacity"></small></div>
 <div class="track"><div id="meter"></div></div>
 <div class="between" style="margin-top:10px"><span id="alarmInfo" class="muted" role="status">Vfr normal</span><button id="silence" style="padding:7px 10px;font-size:12px" type="button">Alarm açık</button></div><canvas id="chart" aria-label="Vfr kullanım grafiği"></canvas>
-<div class="stats"><div class="between">Çalışma süresi<b id="uptime">00:00:00</b></div><div class="between">Başlatma süresi<b id="delay"></b></div><div class="between">Vfr aralığı<b id="vfrRange"></b></div><div class="between">Çökme eşiği<b id="growth"></b></div></div>
+<div class="stats"><div class="between">Çalışma süresi<b id="uptime">00:00:00</b></div><div class="between">Çökme eşiği<b id="growth"></b></div></div>
 </section>
 <section class="panel"><div class="bar between"><h3>Olay günlüğü</h3><button class="ghost" id="clear" style="padding:5px">Temizle</button></div><div id="logs" class="log" role="log"></div></section>
 </aside></div></div>
@@ -96,7 +97,7 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
 <div class="layout">
 <section class="panel"><div class="between"><h2>Sunucu ayarları</h2></div>
 <form id="limitsForm">
-<p class="muted" style="margin-top:12px">Bu ayarlar tüm profillere uygulanır.</p>
+<label style="margin-top:12px">Ayar hedefi<select id="scope"><option value="global">Tüm hesaplar</option></select></label>
 <div class="limits">
 <label>Vfr kapasitesi (GB)<input type="number" id="cap" min=".01" max="4096" step=".01" required></label>
 <label>En düşük Vfr (%)<input type="number" id="low" min="0" max="100" step="1" required></label>
@@ -114,18 +115,13 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
 <div class="divider"></div><div class="between"><h3>Hesaplar</h3><span id="count" class="muted"></span></div>
 <div class="members" id="members"></div></section>
 </div></div></main></div>
-<dialog id="backupDialog">
-<div class="between"><h2>Bulut yedeği</h2><button class="ghost" id="closeBackup">Kapat</button></div>
-<p class="muted">Dosyanı ve bot durumunu Firebase’e yedekle. Yerel giriş bundan bağımsızdır. Diğer cihazda aynı yedek hesabına bağlan.</p>
-<p id="backupStatus" class="muted" role="status">Yalnızca bu cihazda kayıtlı.</p>
-<form id="backupForm">
-<label>Yedek hesabı<input id="backupEmail" type="email" required autocomplete="username" readonly></label>
-<label>Firebase şifresi<input id="backupPass" type="password" required minlength="6" autocomplete="current-password" placeholder="Yedek hesabının şifresi"></label>
-<div class="row wrap" style="margin-top:17px"><button class="primary" id="linkBackup" type="submit">Bağlan</button><button type="button" id="createBackup">Hesap oluştur</button></div>
-</form>
-<div class="row wrap" id="backupActions" hidden><button class="primary" id="pushBackup">Şimdi yedekle</button><button id="pullBackup">Yedeği yükle</button><button id="unlinkBackup">Bağlantıyı kes</button></div>
-<details><summary>Yedekleme izni</summary><p class="muted">Firestore Rules içindeki <code>match /databases/{database}/documents</code> bloğuna bu bölümü ekle. Mevcut kurallarını silme. Yayınladıktan sonra tekrar bağlan.</p><pre id="backupRules"></pre><button id="copyBackup">Kuralları kopyala</button></details>
-</dialog>
+<dialog id="passwordBox"><form id="passwordForm">
+<div class="between"><h2>Şifre değiştir</h2><button type="button" class="ghost" id="cancelPass">Kapat</button></div>
+<label>Mevcut şifre<input id="oldPass" type="password" required autocomplete="current-password"></label>
+<label>Yeni şifre<input id="newPass" type="password" minlength="6" maxlength="128" required autocomplete="new-password"></label>
+<label>Yeni şifre tekrar<input id="againPass" type="password" minlength="6" maxlength="128" required autocomplete="new-password"></label>
+<p id="passwordMsg" role="alert" class="msg"></p><button id="savePass" type="submit" class="primary">Şifreyi kaydet</button>
+</form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -173,79 +169,100 @@ const firebaseConfig={apiKey:"AIzaSyCiqhBXXfnzX3Xy5eKfLYS7nCvYWX_bb-M",authDomai
 const emailSuffix='@aiglo-5319b.firebaseapp.com',adminName='bulut9119';
 
 let cloud=null;
-let uid='',user='',admin=false,accountRows={},settings={},session=0;
+let uid='',user='',admin=false,settings={},session=0;
 const defaults={cap:4,low:50,high:60,threshold:100,period:2,boot:2,enabled:true};
 const tr=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const normalize=s=>s.trim().toLowerCase();
 const valid=s=>/^[a-z0-9_]{3,32}$/.test(s);
 $('eye').onclick=()=>{let p=$('pw');p.type=p.type==='password'?'text':'password';$('eye').ariaLabel=p.type==='password'?'Şifreyi göster':'Şifreyi gizle'};
 $('username').oninvalid=()=>txt('authError','Kullanıcı adında 3–32 harf, sayı veya alt çizgi kullan. Türkçe karakter kullanma.');
-$('username').oninput=()=>{
- const name=normalize($('username').value);
- txt('authError','');
- const exists=name===adminName||valid(name)&&!!getLocal('profile:'+name,null);
- txt('localNote',name===adminName?'Yönetim hesabı':exists?'Bu tarayıcıda kayıtlı profil.':'İlk girişte bu tarayıcıda profilin oluşturulur.');
- $('pw').autocomplete=exists?'current-password':'new-password';
-};
-$('pw').oninput=()=>txt('authError','');
 async function passwordTag(pass,salt){
  const bytes=new TextEncoder();
  const key=await crypto.subtle.importKey('raw',bytes.encode(pass),'PBKDF2',false,['deriveBits']);
  const hash=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new Uint8Array(salt),iterations:150000,hash:'SHA-256'},key,256);
  return Array.from(new Uint8Array(hash)).join('.');
 }
-$('loginForm').onsubmit=async e=>{
- e.preventDefault();
- const name=normalize($('username').value),pass=$('pw').value;
- if(!valid(name)||!pass.trim()){txt('authError','Kullanıcı adını ve şifreni gir.');return}
- if(name!==adminName&&!window.crypto?.subtle){txt('authError','Dosyayı güncel bir tarayıcıda veya HTTPS üzerinden aç.');return}
- const key='profile:'+name;
- const controls=['loginBtn','username','pw','eye'];
- controls.forEach(id=>$(id).disabled=true);
- txt('loginBtn','Giriş yapılıyor…');txt('authError','');
+const ownerUID='l5K0UTf8BBWXymvQKr6RHuLP0po2';
+let sdk=null, sdkLoading=null,backupTimer,restoringCloud=false,signing=false;
+const chunkSize=512*1024,maxCloudSize=6*1024*1024;
+const sessionKey='alpha:panel-session-v5';
+$('username').oninput=$('pw').oninput=()=>txt('authError','');
+function timeout(p,ms=20000){
+ return new Promise((resolve,reject)=>{
+  const t=setTimeout(()=>reject(new Error('Bağlantı zaman aşımına uğradı. Tekrar dene.')),ms);
+  Promise.resolve(p).then(x=>{clearTimeout(t);resolve(x)},e=>{clearTimeout(t);reject(e)});
+ });
+}
+function backupError(e){
+ switch(e.code){
+ case 'auth/user-not-found':case 'auth/invalid-credential':case 'auth/wrong-password':case 'auth/email-already-in-use':
+ return 'Kullanıcı adı veya şifre hatalı. Daha önce eşitlediysen o hesabın şifresini kullan.';
+ case 'auth/too-many-requests':return 'Çok sayıda deneme yapıldı. Biraz bekleyip tekrar dene.';
+ case 'auth/user-disabled':return 'Bu hesap devre dışı bırakıldı.';
+ case 'auth/weak-password':case 'auth/password-does-not-meet-requirements':return 'Daha güçlü bir şifre seç. En az 6 karakter kullan.';
+ case 'auth/requires-recent-login':return 'Şifre değişikliği için tekrar giriş yap.';
+ case 'permission-denied':return 'Hesap erişimi reddedildi. Yönetici izinleri kontrol etmeli.';
+ case 'resource-exhausted':return 'Hizmetin kullanım sınırına ulaşıldı. Daha sonra tekrar dene.';
+ }
+ return !e.code&&e.message&&/^(Dosya|Oturum|Bağlantı|Eksik|6 MB|Hesap|Bu |En az|Şifre|Kullanıcı|Yönetici)/.test(e.message)?e.message:'Bağlantı kurulamadı. İnterneti kontrol edip tekrar dene.';
+}
+async function loadSdk(){
+ if(sdk)return sdk;
+ if(sdkLoading)return sdkLoading;
+ sdkLoading=(async()=>{
+  const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+  const fb=Object.assign({},...await timeout(Promise.all(['app','auth','firestore'].map(x=>import(base+x+'.js')))));
+  const app=fb.initializeApp(firebaseConfig,'alpha-panel-v5');
+  const auth=fb.initializeAuth(app,{persistence:fb.browserSessionPersistence}),db=fb.getFirestore(app);
+  await timeout(auth.authStateReady());
+  return sdk={fb,auth,db};
+ })();
+ try{return await sdkLoading}finally{sdkLoading=null}
+}
+function lockLogin(on){
+ signing=on;
+ for(const id of ['loginBtn','username','pw','eye'])$(id).disabled=on;
+ txt('loginBtn',on?'Bağlanıyor…':'Giriş yap');
+}
+async function verifyAccount(name,pass,resume){
+ const {fb,auth}=await loadSdk();
+ const email=name+emailSuffix;
+ if(resume){
+  if(auth.currentUser?.email!==email)throw new Error('Oturum süresi doldu. Tekrar giriş yap.');
+  return auth.currentUser;
+ }
+ try{return (await timeout(fb.signInWithEmailAndPassword(auth,email,pass))).user}
+ catch(err){
+  if(name===adminName||!['auth/user-not-found','auth/invalid-credential'].includes(err.code))throw err;
+  try{return (await timeout(fb.createUserWithEmailAndPassword(auth,email,pass))).user}
+  catch(e){if(e.code==='auth/email-already-in-use')throw new Error('Kullanıcı adı veya şifre hatalı. Daha önce eşitlediysen o hesabın şifresini kullan.');throw e}
+ }
+}
+async function login(name,pass,resume=false){
+ if(signing||uid)return;
+ txt('authError','');
+ if(!valid(name))return txt('authError','Kullanıcı adında 3–32 harf, sayı veya alt çizgi kullan.');
+ if(!resume&&(!pass.trim()||pass.length<6))return txt('authError','En az 6 karakterli bir şifre gir.');
+ lockLogin(true);
  try{
-   if(name===adminName){
-     if(pass!==adminName){txt('authError','Şifre hatalı. Tekrar dene.');$('pw').select();return}
-   }else{
-   let record=getLocal(key,null);
-   const salt=record?.salt||Array.from(crypto.getRandomValues(new Uint8Array(16)));
-   const tag=await passwordTag(pass,salt);
-   if(!record){
-     record=getLocal(key,null);
-     if(!record){
-       record={salt,tag};
-       if(!setLocal(key,record))throw new Error('Tarayıcı depolaması kapalı. Bu sayfa için depolama izni ver.');
-     }
-   }
-   if(record.tag!==tag){txt('authError','Şifre hatalı. Tekrar dene.');$('pw').select();return}
-   }
-   $('pw').value='';$('pw').type='password';$('eye').ariaLabel='Şifreyi göster';
-   sessionStorage.setItem('alpha:session',name);await enter(name);
- }catch(err){txt('authError',err.message||'Profil açılamadı.')}
- finally{controls.forEach(id=>$(id).disabled=false);txt('loginBtn','Giriş yap');if(!$('authView').hidden)$('pw').focus()}
-};
-// Text storage is local and scoped to the signed-in identity.
+  const account=await verifyAccount(name,pass,resume);
+  if(name===adminName&&account.uid!==ownerUID)throw new Error('Yönetici hesabının kimliği eşleşmiyor.');
+  if(account.email!==name+emailSuffix)throw new Error('Hesap doğrulanamadı.');
+  const legacy=getLocal('profile:'+name,null);
+  const migrate=!resume&&(name===adminName||!!(legacy?.salt&&legacy.tag===await passwordTag(pass,legacy.salt)));
+  $('pw').value='';$('pw').type='password';$('eye').ariaLabel='Şifreyi göster';pass='';
+  await enter(name,account,migrate);
+  try{sessionStorage.setItem(sessionKey,name)}catch{}
+ }catch(err){
+  clearSession();
+  try{sessionStorage.removeItem(sessionKey)}catch{}
+  if(sdk?.auth.currentUser)await sdk.fb.signOut(sdk.auth).catch(()=>{});
+  txt('authError',backupError(err));
+ }finally{lockLogin(false)}
+}
+$('loginForm').onsubmit=e=>{e.preventDefault();login(normalize($('username').value),$('pw').value)};
 let disk,docFile=null,lines=[],page=0,offset=0,span=0,dirty=false,changed=0,handle=null,loading=false;
 const editor=$('src'),pageSize=220;
-const localChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('alpha-local-v2'):null;
-function localSync(){
- if(!uid)return;
- const local=getLocal('settings',{});globalConfig={...defaults,...local.global};updateSettings();
- if(admin){accountRows=getLocal('members',{});renderMembers();if(!$('limitsForm').contains(document.activeElement))fill()}
-}
-if(localChannel)localChannel.onmessage=e=>{
- if(!uid)return;
- if(e.data.kind==='settings')localSync();
- if(e.data.kind==='members'&&admin){accountRows=getLocal('members',{});renderMembers()}
- if(e.data.kind==='command'&&(e.data.id==='global'||e.data.id===uid))act(e.data.action);
-};
-window.addEventListener('storage',e=>{
- if(!uid)return;
- if(e.key==='alpha:settings')localSync();
- if(e.key==='alpha:members'&&admin){accountRows=getLocal('members',{});renderMembers()}
-});
-window.addEventListener('pageshow',()=>{if(uid)localSync()});
-
 function localDb(){
  if(!disk)disk=new Promise((res,rej)=>{const op=indexedDB.open('alpha-editor-v2',1);op.onupgradeneeded=()=>op.result.createObjectStore('docs');op.onsuccess=()=>res(op.result);op.onerror=()=>rej(op.error)});
  return disk;
@@ -261,7 +278,7 @@ function bytesFromDoc(){
 }
 function botLabel(name){return name.replace(/\.[^.]+$/,'')||name}
 function renderCode(){
- const value=editor.value;let plain=value.length>80000||value.split('\n').length>500;
+ const value=editor.value;let plain=fitOn||value.length>80000||value.split('\n').length>500;
  editor.classList.toggle('plain',plain);
  if(!plain){
    const fragment=document.createDocumentFragment();
@@ -412,7 +429,7 @@ $('save').onclick=async()=>{
  }finally{$('save').disabled=!docFile}
 };
 document.addEventListener('keydown',e=>{if(uid&&docFile&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('save').click()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)keepFile()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloud){if(dirty)keepFile().then(()=>flushBackup());else flushBackup()}});
 window.addEventListener('pagehide',()=>{if(dirty)keepFile()});
 let alarmAudio=null,alarmNodes=[],lastAlarm=false,alarmMuted=false;
 function armAudio(){
@@ -456,9 +473,9 @@ function log(text,color=''){
 $('clear').onclick=()=>$('logs').replaceChildren();
 function publish(){
  if(!uid)return;
- let row={name:user,bot:docFile?botLabel(docFile.name):'',status,used:Math.round(used*settings.cap)/100,started,bootEnd,phase,lastTick,reason,historyV:historyV.slice(-45),at:Date.now()};
- if(cloud)queueBackup('state');
- const localRows=getLocal('members',{});localRows[uid]=row;setLocal('members',localRows);accountRows=localRows;localChannel?.postMessage({kind:'members'});if(admin)renderMembers()
+ let row={name:user,bot:docFile?botLabel(docFile.name).slice(0,255):'',status,used:Math.round(used*settings.cap)/100,started,bootEnd,phase,lastTick,reason,historyV:historyV.slice(-45),at:Date.now()};
+ if(cloud&&!cloud.initial)queueBackup('state');
+ const localRows=getLocal('members',{});localRows[uid]=row;setLocal('members',localRows);if(cloud?.ready&&!cloud.initial)sendDirectory(cloud,row).catch(()=>{})
 }
 function plot(){
  if($('work').hidden||!uid)return;
@@ -476,15 +493,14 @@ function plot(){
 function clock(seconds){return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,Math.floor(seconds)%60].map(n=>String(n).padStart(2,'0')).join(':')}
 function refresh(){
  if(!uid)return;
- const label=cloud?'Yedek bağlı':'Yerel oturum';
- badge('connection',label,'ok');badge('adminConn',label,'ok');
+ showDirectory();
  badge('server',settings.enabled?'Açık':'Kapalı',settings.enabled?'ok':'fail');
- badge('state',status==='starting'?'Başlatılıyor · '+Math.max(0,(bootEnd-Date.now())/1000).toFixed(1)+' sn':stateNames[status],status==='running'?'ok':status==='crashed'?'fail':status==='starting'?'warn':'');
+ badge('state',stateNames[status],status==='running'?'ok':status==='crashed'?'fail':status==='starting'?'warn':'');
  $('start').disabled=!docFile||active()||!settings.enabled;
  $('stop').disabled=!active();$('restart').disabled=!docFile||!settings.enabled;
  txt('used',tr(used*settings.cap/100));txt('capacity',' GB / '+tr(settings.cap)+' GB');
  txt('percent','%'+used);$('meter').style.width=used+'%';$('meter').classList.toggle('high',used>=settings.threshold);
- txt('delay',settings.boot.toLocaleString('tr-TR')+' sn');txt('growth','%'+settings.threshold);txt('vfrRange','%'+settings.low+' – %'+settings.high);
+ txt('growth','%'+settings.threshold);
  txt('uptime',clock(status==='running'?(Date.now()-started)/1000:0));
  show('crashMsg',status==='crashed');txt('crashMsg',reason);showAlarm();plot();
 }
@@ -540,7 +556,7 @@ setInterval(tick,250);
 $('start').onclick=()=>act('start');$('stop').onclick=()=>act('stop');$('restart').onclick=()=>act('restart');
 function updateSettings(){
  const prev=settings;
- settings={...defaults,...globalConfig};
+ settings={...defaults,...globalConfig,...userValues()};
  if(!settings.enabled&&active()){act('stop');log('Sunucu kullanıma kapalı.','warn')}
  if(status==='running'){
   if(used<settings.low||used>settings.high||prev.high!==settings.high||prev.low!==settings.low||prev.period!==settings.period){
@@ -557,13 +573,16 @@ function tab(on){
 $('adminTab').onclick=()=>tab(true);$('workTab').onclick=()=>tab(false);
 const fields=['cap','low','high','threshold','period','boot'];
 function fill(){
- for(let f of fields)$(f).value=globalConfig[f];
- $('enabled').checked=globalConfig.enabled;
+ if(!admin)return;
+ const id=$('scope').value;
+ const values=id.startsWith('net:')?effective(cloud?.personal?.[id.slice(4)]):globalConfig;
+ for(let f of fields)$(f).value=values[f];
+ $('enabled').checked=values.enabled;
 }
 function renderMembers(){
  if(!admin)return;
  let target=$('target'),old=target.value||'global',members=$('members');
- const users=Object.entries(accountRows).sort((a,b)=>a[1].name.localeCompare(b[1].name,'tr'));
+ const users=Object.entries(displayRows()).sort((a,b)=>a[1].name.localeCompare(b[1].name,'tr'));
  target.replaceChildren(new Option('Açık botların tümü','global'));
  members.replaceChildren();txt('count',users.length+' hesap');
  for(let [id,data] of users){
@@ -573,202 +592,187 @@ function renderMembers(){
   let name=document.createElement('b');name.textContent=data.name;
   let state=document.createElement('small');state.className='ellipsis';state.textContent=(data.bot?data.bot+' · ':'')+(stateNames[data.status]||'—');
   info.append(name,state);
-  const btn=document.createElement('button');btn.textContent='Seç';btn.onclick=()=>{target.value=id;fill();$('limitsForm').scrollIntoView({block:'nearest'})};
+  const btn=document.createElement('button');btn.textContent='Seç';btn.onclick=()=>{target.value=id;$('scope').value=id;fill();$('limitsForm').scrollIntoView({block:'nearest'})};
   item.append(info,btn);members.append(item);
  }
- target.value=old==='global'||accountRows[old]?old:'global';
+ target.value=old==='global'||displayRows()[old]?old:'global';
+ const scope=$('scope'),before=scope.value;
+ scope.replaceChildren(new Option('Tüm hesaplar','global'));
+ for(const [id,data] of users)scope.add(new Option(data.name,id));
+ scope.value=displayRows()[before]?before:'global';
  
 }
 
 function getLocal(key,fallback){try{return JSON.parse(localStorage.getItem('alpha:'+key))??fallback}catch{return fallback}}
 function setLocal(key,data){try{localStorage.setItem('alpha:'+key,JSON.stringify(data));return true}catch{return false}}
+function scopedTarget(id){
+ if(id!=='global'&&!displayRows()[id])return;
+ $('target').value=id;$('scope').value=id;fill();
+}
+$('target').onchange=()=>scopedTarget($('target').value);
+$('scope').onchange=()=>scopedTarget($('scope').value);
 async function saveSettings(reset=false){
- if(!admin)return;
+ const c=cloud;if(!admin||!c?.admin||!c.ready||!navigator.onLine)return toast('Bağlantı bekleniyor. Ayarlar kaydedilmedi.');
  const values=reset?{...defaults}:{enabled:$('enabled').checked};
  if(!reset)for(const f of fields)values[f]=Number($(f).value);
  if(values.low>values.high)return toast('Alt sınır üst sınırı geçemez.');
- if(!setLocal('settings',{global:values,overrides:{}}))return toast('Ayarlar tarayıcıda saklanamadı.');
- globalConfig=values;updateSettings();fill();
- localChannel?.postMessage({kind:'settings'});
- toast('Ayarlar bu tarayıcıdaki tüm hesaplara uygulandı.');
- if(cloud)await pushGlobal();
+ const id=$('scope').value;
+ if(id!=='global'&&!displayRows()[id])return toast('Önce bir hesap seç.');
+ const name=id==='global'?'Tüm hesaplar':displayRows()[id].name;
+ $('apply').disabled=$('restore').disabled=true;
+ try{
+  const ref=id==='global'?c.global:c.fb.doc(c.db,'alphaPersonalV3',id.slice(4));
+  await timeout(c.fb.setDoc(ref,{...values,updated:c.fb.serverTimestamp()}));
+  const result=(await timeout(c.fb.getDocFromServer(ref))).data();
+  if(c!==cloud)return;
+  if(!result||Object.keys(values).some(k=>result[k]!==values[k]))return toast('Ayarlar başka bir oturumda değişti. Yeniden kontrol et.');
+  if(id==='global')acceptGlobal(result);else{c.personal[id.slice(4)]=result;updateSettings()}
+  toast(name+' için ayarlar kaydedildi.');
+ }catch(e){toast(backupError(e))}
+ finally{$('apply').disabled=$('restore').disabled=false}
 }
 $('limitsForm').onsubmit=e=>{e.preventDefault();saveSettings()};$('restore').onclick=()=>saveSettings(true);
 function remote(action){
  if(!admin)return;
  const id=$('target').value;
+ if(id!=='global'&&!displayRows()[id])return toast('Önce bir hesap seç.');
  if(action==='crash'&&!confirm((id==='global'?'Tüm açık botlar':'Seçilen bot')+' durdurulacak. Devam edilsin mi?'))return;
-  localChannel?.postMessage({kind:'command',id,action});
-  if(id!==uid&&id!=='global')return toast('Komut açık oturumlara gönderildi.');
-  if(!docFile)return toast('Bot dosyası açık olan oturumlara komut gönderildi.');
-  if(action==='crash'&&!active())return toast('Çalışan bot yok.');
-  act(action);tab(false);return
+ return networkCommand(id,action);
 }
 for(let [id,action] of [['remoteStart','start'],['remoteStop','stop'],['remoteReset','restart'],['force','crash']])$(id).onclick=()=>remote(action);
-async function enter(name){
- const s=++session,id='local:'+name;
- uid=id;user=name;admin=name===adminName;alarmMuted=getLocal('mute:'+uid,false);lastAlarm=false;txt('silence',alarmMuted?'Alarm kapalı':'Alarm açık');
- globalConfig={...defaults};accountRows={};settings={...defaults};
- status='idle';started=used=0;historyV=[];reason='';resetEditor();$('logs').replaceChildren();
- txt('who',user);txt('avatar',user[0].toUpperCase());show('authView',false);show('app');show('adminTab',admin);
+function effective(row){
+ return row&&row.updated?.toMillis?.()>=(cloud?.globalTime||0)?row:globalConfig;
+}
+function userValues(){return effective(cloud?.personal?.[cloud?.accountId])}
+function acceptGlobal(data){
+ if(!cloud||!data)return;
+ const {updated,...values}=data;
+ if(!fields.every(f=>Number.isFinite(values[f]))||typeof values.enabled!=='boolean'||values.low>values.high)return;
+ cloud.globalTime=updated?.toMillis?.()||0;
+ globalConfig={...defaults,...values};
+ updateSettings();if(admin&&!$('limitsForm').contains(document.activeElement))fill();
+}
+function backupStatus(message,error=false){
+ if(!cloud)return;
+ cloud.syncError=error?message:'';
+ showDirectory();
+}
+async function enter(name,account,migrate){
+ const {fb,db,auth}=sdk;
+ const meta=fb.doc(db,'alphaBackupV2',account.uid),global=fb.doc(db,'alphaPanelV2','global');
+ const personalRef=fb.doc(db,'alphaPersonalV3',account.uid);
+ const [remote,globalDoc,personalDoc]=await timeout(Promise.all([meta,global,personalRef].map(ref=>fb.getDocFromServer(ref))));
+ const id='account:'+account.uid;
+ ++session;uid=id;user=name;admin=account.uid===ownerUID&&name===adminName;
+ const c=cloud={fb,db,auth,id,accountId:account.uid,meta,global,admin,remote:remote.data()||{},personal:{},ready:false,initial:true};
+ c.personal[account.uid]=personalDoc.data();
+ status='idle';started=used=bootEnd=lastTick=phase=0;historyV=[];reason='';resetEditor();$('logs').replaceChildren();
+ globalConfig={...defaults};settings={...defaults};acceptGlobal(globalDoc.data());updateSettings();
+ alarmMuted=getLocal('mute:'+uid,false);lastAlarm=false;txt('silence',alarmMuted?'Alarm kapalı':'Alarm açık');
+ txt('who',user);txt('avatar',user[0].toUpperCase());show('adminTab',admin);
  $('target').replaceChildren(new Option('Açık botların tümü','global'));
- const local=getLocal('settings',{});globalConfig={...defaults,...local.global};updateSettings();
- tab(admin);fill();log('Oturum açıldı.');
- try{
-   let saved=await storage(id);
-   if(saved&&s===session&&!docFile&&!loading){
-    await readFile(new File([saved.blob],saved.name),null,true);
-    if(s!==session||!docFile)return;
-    docFile.rev=saved.rev;
-    const draft=getLocal('draft:'+id,null);
-    if(draft&&saved.rev&&draft.base===saved.rev&&draft.name===docFile.name){
-     lines.splice(draft.offset,draft.span,...draft.section.split('\n'));loadSection(draft.offset);dirty=true;changed++;await keepFile();
-    }
-    const row=getLocal('members',{})[id];
-    if(row&&row.bot===botLabel(docFile.name)&&['running','starting','crashed'].includes(row.status)){
-     status=row.status;started=row.started||Date.now();bootEnd=row.bootEnd||started;phase=row.phase||0;lastTick=row.lastTick||started;reason=row.reason||'';historyV=row.historyV||[];
-     used=historyV.at(-1)||0;
-     if(active())log('Çalışma durumu geri yüklendi.');
-     updateSettings();tick();
-    }
-   }
-   if(s===session){publish();refresh();resumeBackup()}
- }catch{if(s===session)toast('Yerel dosya arşivi açılamadı.')}
+ $('scope').replaceChildren(new Option('Tüm hesaplar','global'));
+ show('resolve',false);log('Oturum açıldı.');
+ let saved=await storage(id).catch(()=>null),localRow=getLocal('members',{})[id];
+ if(!saved&&migrate){
+  const old='local:'+name;
+  const previous=await storage(old).catch(()=>null);
+  if(previous&&(!c.remote.file||previous.rev===c.remote.file.rev||getLocal('backed:'+old,'')!==previous.rev)){
+   saved=previous;await storage(id,saved);
+   localRow=getLocal('members',{})[old];
+   const draft=getLocal('draft:'+old,null);if(draft)setLocal('draft:'+id,draft);
+  }
+ }
+ const file=c.remote.file,backed=getLocal('backed:'+id,null),draft=getLocal('draft:'+id,null);
+ const unsent=saved&&saved.rev!==backed&&saved.rev!==file?.rev;
+ if(file&&(!saved||saved.rev!==file.rev&&!unsent&&!draft)){
+  await restoreRemote(c);
+ }else if(saved){
+  await readFile(new File([saved.blob],saved.name),null,true);
+  if(!docFile)throw new Error('Dosya açılamadı. Tekrar dene.');
+  docFile.rev=saved.rev;
+  if(draft&&draft.base===saved.rev&&draft.name===docFile.name){
+   lines.splice(draft.offset,draft.span,...draft.section.split('\n'));loadSection(draft.offset);dirty=true;changed++;await keepFile();
+  }
+  const latest=file?.rev===saved.rev&&c.remote.state?.at>(localRow?.at||0)?c.remote.state:localRow;
+  if(latest)applyRow(latest);
+  if(file&&file.rev!==saved.rev&&backed!==file.rev){
+   c.blocked=true;show('resolve');backupStatus('İki farklı dosya var. Hangisini saklamak istediğini seç.',true);
+  }else if(file?.rev!==docFile.rev)c.pendingFile=true;
+ }
+ if(admin&&!globalDoc.exists()){
+  const initial={...defaults,...getLocal('settings',{}).global};
+  await timeout(fb.setDoc(global,{...Object.fromEntries([...fields,'enabled'].map(k=>[k,initial[k]])),updated:fb.serverTimestamp()}));
+  acceptGlobal((await timeout(fb.getDocFromServer(global))).data());
+ }
+ publish();
+ await joinNetwork(c);
+ if(c!==cloud)return;
+ c.initial=false;
+ c.off=fb.onSnapshot(global,{includeMetadataChanges:true},snap=>{
+  if(c!==cloud||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
+  if(snap.exists())acceptGlobal(snap.data());
+  c.online=true;showDirectory();
+ },err=>networkIssue(c,err));
+ if(c.pendingFile||(!file&&docFile))queueBackup('file');
+ else if(docFile&&localRow?.at>(c.remote.state?.at||0))queueBackup('state');
+ show('authView',false);show('app');tab(admin);fill();refresh();
+}
+function clearSession(){
+ clearTimeout(backupTimer);stopAudio();
+ cloud?.off?.();cloud=null;admin=false;uid=user='';session++;
+ disconnectNetwork();$('limitsForm').reset();show('admin',false);show('adminTab',false);resetEditor();status='idle';show('app',false);show('authView');txt('authError','');
+ $('members').replaceChildren();$('logs').replaceChildren();$('pw').value='';$('passwordForm').reset();
+ try{sessionStorage.removeItem(sessionKey)}catch{}
 }
 $('logout').onclick=async()=>{
- if(dirty&&!await keepFile())return;
- if(active())publish();stopAudio();
- if(cloud)await flushBackup();disconnectBackup();
- sessionStorage.removeItem('alpha:session');
- session++;
- uid=user='';admin=false;resetEditor();show('app',false);show('authView');txt('authError','');$('pw').value='';
- $('username').oninput();$('pw').focus();
+ const c=cloud;if(!c||$('logout').disabled)return;
+ $('logout').disabled=true;
+ try{
+  if(dirty&&!await keepFile())return;
+  if(active())publish();
+  await flushBackup();
+  if(c!==cloud)return;
+  clearSession();await sdk.fb.signOut(sdk.auth);$('pw').focus();
+ }catch(e){toast(backupError(e))}finally{$('logout').disabled=false}
+};
+$('changePass').onclick=()=>{$('passwordForm').reset();txt('passwordMsg','');$('passwordBox').showModal()};
+$('cancelPass').onclick=()=>$('passwordBox').close();
+$('passwordBox').onclose=()=>$('passwordForm').reset();
+$('passwordForm').onsubmit=async e=>{
+ e.preventDefault();const c=cloud;if(!c)return;
+ const {fb,auth}=c,account=auth.currentUser;
+ if($('newPass').value!==$('againPass').value)return txt('passwordMsg','Yeni şifreler eşleşmiyor.');
+ if($('newPass').value===$('oldPass').value)return txt('passwordMsg','Farklı bir şifre seç.');
+ $('savePass').disabled=true;
+ try{
+  await timeout(fb.reauthenticateWithCredential(account,fb.EmailAuthProvider.credential(account.email,$('oldPass').value)));
+  await timeout(fb.updatePassword(account,$('newPass').value));
+  $('passwordBox').close();toast('Şifre değiştirildi.');
+ }catch(e){txt('passwordMsg',backupError(e))}
+ finally{$('savePass').disabled=false}
 };
 window.addEventListener('resize',()=>{if(uid)plot()});
-
-
-
-const backupRules=`match /alphaBackupV2/{id} {
-  allow get, create, update: if request.auth != null && request.auth.uid == id;
-  match /parts/{part} {
-    allow get, create, update, delete: if request.auth != null && request.auth.uid == id;
-  }
-}
-match /alphaPanelV2/global {
-  allow get: if request.auth != null;
-  allow create, update: if request.auth != null
-    && request.auth.uid == "l5K0UTf8BBWXymvQKr6RHuLP0po2"
-    && request.auth.token.email == "bulut9119@aiglo-5319b.firebaseapp.com"
-    && request.resource.data.keys().hasOnly(["cap","low","high","threshold","period","boot","enabled","updated"])
-    && request.resource.data.cap >= 0.01 && request.resource.data.cap <= 4096
-    && request.resource.data.low >= 0 && request.resource.data.low <= request.resource.data.high
-    && request.resource.data.high <= 100 && request.resource.data.threshold >= 1 && request.resource.data.threshold <= 100
-    && request.resource.data.period >= 0.5 && request.resource.data.period <= 60
-    && request.resource.data.boot >= 0 && request.resource.data.boot <= 300
-    && request.resource.data.enabled is bool && request.resource.data.updated == request.time;
-}`;
-txt('backupRules',backupRules);
-let sdk=null,backupTimer,restoringCloud=false,backupBusy=false;
-const chunkSize=512*1024,maxCloudSize=6*1024*1024;
-function backupStatus(text,error=false){
- txt('backupStatus',text);$('backupStatus').classList.toggle('fail',error);
- $('backupBtn').title=text;
-}
-function backupError(err){
- if(err.code==='permission-denied')return 'Yedekleme izni yok. Yedekleme izni bölümündeki kuralları kontrol et.';
- if(err.code==='auth/email-already-in-use')return 'Yedek hesabı zaten var. Bağlan düğmesini kullan.';
- if(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password')return 'Yedek hesabı veya Firebase şifresi hatalı. Yerel girişin etkilenmedi.';
- if(err.code==='auth/weak-password')return 'En az 6 karakterli bir yedek şifresi seç.';
- return err.message?.includes('module')||err.code?'Firebase bağlantısı kurulamadı. Tarayıcıdaki kayıt duruyor.':err.message||'Yedekleme başarısız.';
-}
-function timeout(p,ms=15000){return new Promise((resolve,reject)=>{const id=setTimeout(()=>reject(new Error('Bağlantı zaman aşımı. Cihazdaki kayıt duruyor.')),ms);p.then(v=>{clearTimeout(id);resolve(v)},e=>{clearTimeout(id);reject(e)})})}
-async function loadSdk(){
- if(sdk)return sdk;
- const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
- const fb=Object.assign({},...await timeout(Promise.all(['app','auth','firestore'].map(x=>import(base+x+'.js')))));
- const app=fb.initializeApp(firebaseConfig,'alpha-backup');
- const auth=fb.getAuth(app),db=fb.getFirestore(app);
- await fb.setPersistence(auth,fb.browserLocalPersistence);
- return sdk={fb,auth,db};
-}
-$('backupBtn').onclick=()=>{
- $('backupEmail').value=user+emailSuffix;
- show('backupForm',!cloud);show('backupActions',!!cloud);
- $('backupDialog').showModal();
-};
-$('closeBackup').onclick=()=>$('backupDialog').close();
-$('copyBackup').onclick=async()=>{try{await navigator.clipboard.writeText(backupRules);txt('copyBackup','Kopyalandı')}catch{const range=document.createRange();range.selectNodeContents($('backupRules'));getSelection().removeAllRanges();getSelection().addRange(range);txt('copyBackup','Ctrl+C ile kopyala')}};
-function disconnectBackup(){
- clearTimeout(backupTimer);
- if(cloud)cloud.off?.();
- cloud=null;show('backupForm');show('backupActions',false);backupStatus('Yalnızca bu cihazda kayıtlı.');refresh();
-}
-$('unlinkBackup').onclick=async()=>{
- setLocal('backup:'+uid,false);disconnectBackup();await sdk?.fb.signOut(sdk.auth);
-};
-async function connectBackup(create=false,resume=false){
- if(backupBusy||!uid)return;
- const id=uid,name=user,pass=$('backupPass').value;
- if(!resume&&(!pass||pass.length<6))return backupStatus('Yedek hesabının şifresini gir.',true);
- if(!resume&&pass===adminName)return backupStatus('Yedek için yerel yönetim şifresinden farklı bir şifre kullan.',true);
- backupBusy=true;backupStatus('Yedek hesabına bağlanıyor…');
- try{
-  const {fb,db,auth}=await loadSdk();
-  await auth.authStateReady();
-  if(!resume)await timeout((create?fb.createUserWithEmailAndPassword:fb.signInWithEmailAndPassword)(auth,name+emailSuffix,pass));
-  $('backupPass').value='';
-  const account=auth.currentUser;
-  if(!account||account.email!==name+emailSuffix)throw new Error('Yedek hesabına tekrar bağlan.');
-  const meta=fb.doc(db,'alphaBackupV2',account.uid),global=fb.doc(db,'alphaPanelV2','global');
-  const [doc,config]=await timeout(Promise.all([fb.getDocFromServer(meta),fb.getDocFromServer(global)]));
-  if(uid!==id)return;
-  const c=cloud={fb,db,auth,meta,global,id,admin:admin&&account.uid==='l5K0UTf8BBWXymvQKr6RHuLP0po2',remote:doc.data()||{},pendingFile:false,pendingState:false,blocked:false};
-  setLocal('backup:'+uid,true);show('backupForm',false);show('backupActions');refresh();
-  if(config.exists()){
-   const {updated,...values}=config.data();
-   if(!admin||!getLocal('settings',null)||getLocal('lastGlobal',0)<(updated?.toMillis?.()||0))acceptGlobal(values,updated);
-  }else if(c.admin)await pushGlobal();
-  c.off=fb.onSnapshot(global,snap=>{
-   if(c!==cloud||!snap.exists()||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
-   const {updated,...values}=snap.data();acceptGlobal(values,updated);
-  },err=>backupStatus(backupError(err),true));
-  if(c.remote.file&&(!docFile||docFile.rev!==c.remote.file.rev)){
-   if(!docFile||getLocal('backed:'+id,null)===docFile.rev)await restoreRemote(c);
-   else{c.blocked=true;backupStatus('Cihazdaki dosya ve bulut yedeği farklı. Hangisini kullanacağını seç.',true);return}
-  }else if(!c.remote.file&&docFile)await writeRemote(c,true);
-  else if(!docFile)await writeRemote(c,false);
-  if(c===cloud&&!c.blocked)backupStatus(admin&&!c.admin?'Dosya yedeği bağlı. Bu hesap ortak ayarları buluta yazamaz.':'Yedek bağlı. Değişiklikler otomatik kaydedilir.');
- }catch(err){backupStatus(backupError(err),true);if(!resume)toast(backupError(err))}
- finally{backupBusy=false;$('backupPass').value=''}
-}
-function resumeBackup(){if(getLocal('backup:'+uid,false))connectBackup(false,true)}
-$('backupForm').onsubmit=e=>{e.preventDefault();connectBackup(false)};
-$('createBackup').onclick=()=>{if($('backupForm').reportValidity())connectBackup(true)};
-function acceptGlobal(values,updated){
- if(!fields.every(f=>Number.isFinite(values[f]))||typeof values.enabled!=='boolean'||values.low>values.high)return;
- if(!setLocal('settings',{global:values,overrides:{}}))return;
- setLocal('lastGlobal',updated?.toMillis?.()||Date.now());localSync();localChannel?.postMessage({kind:'settings'});
-}
-async function pushGlobal(){
+window.addEventListener('offline',()=>{if(cloud){cloud.online=false;showDirectory()}});
+window.addEventListener('online',async()=>{
  const c=cloud;if(!c)return;
- if(!c.admin)return toast('Yerel ayarlar uygulandı. Buluta yazmak için yetkili yedek hesabına bağlan.');
  try{
-  await timeout(c.fb.setDoc(c.global,{...globalConfig,updated:c.fb.serverTimestamp()}));
-  if(c===cloud)toast('Vfr ayarları buluta kaydedildi.');
- }catch(err){backupStatus(backupError(err),true);toast('Ayarlar yalnızca bu tarayıcıda kaydedildi.')}
-}
+  await timeout(c.fb.getDocFromServer(c.global));
+  if(c===cloud){c.online=true;showDirectory();await flushBackup()}
+ }catch(e){if(c===cloud){c.online=false;showDirectory()}}
+});
 function queueBackup(type){
- const c=cloud;if(!c||c.blocked||restoringCloud)return;
+ const c=cloud;if(!c||c.blocked||restoringCloud||c.initial)return;
  c.pendingState=true;if(type==='file')c.pendingFile=true;
- clearTimeout(backupTimer);backupTimer=setTimeout(()=>flushBackup(),1500);
+ showDirectory();clearTimeout(backupTimer);backupTimer=setTimeout(()=>flushBackup(),type==='file'?450:220);
 }
 async function flushBackup(){
- const c=cloud;if(!c||c.blocked||restoringCloud)return;
+ const c=cloud;if(!c||c.blocked||restoringCloud||c.initial)return;
  clearTimeout(backupTimer);
- if(c.saving)await c.saving;
+ while(c.saving)await c.saving;
  if(!c.pendingState&&!c.pendingFile||c!==cloud)return;
  const file=c.pendingFile;c.pendingFile=c.pendingState=false;
- c.saving=writeRemote(c,file).catch(err=>{if(c===cloud){c.pendingFile=file;c.pendingState=true;backupStatus(backupError(err),true)}}).finally(()=>{c.saving=null});
+ c.saving=writeRemote(c,file).catch(err=>{if(c===cloud){c.pendingFile=file;c.pendingState=true;backupStatus(backupError(err),true)}}).finally(()=>{c.saving=null;showDirectory()});
  await c.saving;
 }
 function partRef(c,i){return c.fb.doc(c.meta,'parts',String(i))}
@@ -810,7 +814,7 @@ async function restoreRemote(c){
  try{
   await storage(uid,{name:f.name,blob,rev:f.rev});
   await readFile(new File([blob],f.name),null,true);
-  docFile.rev=f.rev;setLocal('backed:'+uid,f.rev);c.remote=meta;c.blocked=false;
+  docFile.rev=f.rev;setLocal('backed:'+uid,f.rev);c.remote=meta;c.blocked=false;show('resolve',false);
   const row=meta.state||{};
   if(row.bot===botLabel(f.name)&&['running','starting','crashed'].includes(row.status)){
     status=row.status;started=row.started||Date.now();bootEnd=row.bootEnd||started;phase=row.phase||0;lastTick=row.lastTick||started;reason=row.reason||'';historyV=row.historyV||[];used=historyV.at(-1)||0;updateSettings();tick();
@@ -822,19 +826,125 @@ $('pushBackup').onclick=async()=>{
  if(!cloud)return;
  if(cloud.blocked&&!confirm('Buluttaki dosya cihazdaki dosyayla değiştirilsin mi?'))return;
  if(dirty&&!await keepFile())return;
- cloud.blocked=false;cloud.pendingFile=!!docFile;cloud.pendingState=true;await flushBackup();
- if(admin&&cloud?.admin)await pushGlobal();
+ cloud.blocked=false;show('resolve',false);cloud.pendingFile=!!docFile;cloud.pendingState=true;await flushBackup();
+ 
 };
 $('pullBackup').onclick=async()=>{
  if(!cloud||docFile&&!confirm('Cihazdaki dosyanın yerine bulut yedeği açılsın mı?'))return;
  try{await restoreRemote(cloud)}catch(err){backupStatus(backupError(err),true)}
 };
 
-(async()=>{
- const name=sessionStorage.getItem('alpha:session');
- if(!valid(name||''))return;
- $('username').value=name;await enter(name);
-})();
+let directory={},directoryState='',commandOff=[],directoryOff=null,networkSession=0;
+function showDirectory(){
+ const c=cloud;if(!c)return;
+ const connected=c.ready&&navigator.onLine&&c.online!==false;
+ const label=!connected?'Bağlantı bekleniyor':c.syncError?'Kayıt bekliyor':c.pendingFile||c.saving?'Kaydediliyor…':'Bağlı';
+ for(const id of ['connection','adminConn'])if($(id).textContent!==label)badge(id,label,connected&&!c.syncError?'ok':'warn');
+ const msg=c.syncError||(!connected&&!c.initial?'Bağlantı geri geldiğinde eşitleme devam edecek.':'');
+ txt('networkInfo',msg);show('noticeBar',!!msg);show('retry',!!msg&&!c.blocked&&navigator.onLine);
+}
+function displayRows(){
+ return Object.fromEntries(Object.entries(directory).map(([key,data])=>['net:'+key,{...data,remote:true}]));
+}
+function networkIssue(c,err){
+ if(c!==cloud)return;
+ c.ready=false;backupStatus(backupError(err),true);
+}
+$('retry').onclick=async()=>{
+ const c=cloud;if(!c)return;
+ if(dirty&&!await keepFile())return;
+ if(c.ready&&!c.blocked){await flushBackup();if(!c.syncError)return}
+ location.reload();
+};
+function disconnectNetwork(){
+ networkSession++;directoryOff?.();directoryOff=null;for(let off of commandOff.splice(0))off();directory={};directoryState='';
+ if(admin)renderMembers();
+}
+async function sendDirectory(c,row){
+ if(!c||c!==cloud||!row)return;
+ const {fb,db,auth}=c;
+ const name=row.name,bot=row.bot||'',status=row.status||'idle',used=row.used||0;
+ if(auth.currentUser?.uid!==c.accountId)return networkIssue(c,new Error('Ağ hesabı değişti. Yeniden bağlan.'));
+ const key=[name,bot,status,used].join('|');
+ if(key===directoryState&&Date.now()-(c.lastSeen||0)<60000)return;
+ directoryState=key;c.lastSeen=Date.now();
+ try{
+  await timeout(fb.setDoc(fb.doc(db,'alphaDirectoryV3',c.accountId),{name,bot,status,used,updated:fb.serverTimestamp()}));
+  if(c===cloud){c.ready=true;c.online=true;showDirectory()}
+ }catch(err){directoryState='';networkIssue(c,err);throw err}
+}
+async function joinNetwork(c){
+ const {fb,db}=c;
+ const n=++networkSession;
+ c.accountId=c.auth.currentUser.uid;
+
+ c.personal??={};
+ const onValues=snap=>{
+    if(c!==cloud||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+    if(snap.docs)c.personal={}; for(const item of snap.docs||[snap]){if(item.exists())c.personal[item.id]=item.data();else delete c.personal[item.id]}
+    updateSettings();if(admin&&!$('limitsForm').contains(document.activeElement))fill();
+ };
+ commandOff.push(fb.onSnapshot(c.admin?fb.collection(db,'alphaPersonalV3'):fb.doc(db,'alphaPersonalV3',c.accountId),{includeMetadataChanges:true},onValues,err=>networkIssue(c,err)));
+ if(c.admin){
+  directoryOff=fb.onSnapshot(fb.collection(db,'alphaDirectoryV3'),{includeMetadataChanges:true},snap=>{
+    if(cloud!==c||n!==networkSession)return;
+    if(snap.metadata.fromCache)return;
+    directory=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));
+    renderMembers();showDirectory();
+  },err=>networkIssue(c,err));
+ }
+ const starts=['global',c.accountId].map(key=>new Promise((resolve,reject)=>{
+  let first=true,last='';
+  const off=fb.onSnapshot(fb.doc(db,'alphaControlV3',key),{includeMetadataChanges:true},snap=>{
+   if(c!==cloud||n!==networkSession||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+   const cmd=snap.data();
+   if(!first&&cmd&&last!==cmd.nonce)act(cmd.action);
+   first=false;last=cmd?.nonce;resolve();
+  },err=>{reject(err);networkIssue(c,err)});
+  commandOff.push(off);
+ }));
+ await timeout(Promise.all(starts));
+ if(c!==cloud||n!==networkSession)return;
+ await sendDirectory(c,getLocal('members',{})[uid]);
+}
+async function networkCommand(id,action){
+ const c=cloud;
+ if(!c?.admin||!c.ready||!navigator.onLine)return toast('Bağlantı bekleniyor.');
+ const target=id==='global'?id:id.slice(4);
+ try{
+  await timeout(c.fb.setDoc(c.fb.doc(c.db,'alphaControlV3',target),{action,nonce:Date.now()+'-'+Math.random(),at:c.fb.serverTimestamp()}));
+  toast('Komut açık oturumlara gönderildi.');
+ }catch(err){networkIssue(c,err);toast(backupError(err))}
+}
+setInterval(()=>{if(cloud?.ready&&uid&&Date.now()-(cloud.lastSeen||0)>60000)sendDirectory(cloud,getLocal('members',{})[uid]).catch(()=>{});},20000);
+ 
+function applyRow(row){
+ if(!docFile||row.bot!==botLabel(docFile.name)||!['running','starting','crashed','stopped'].includes(row.status))return;
+ status=row.status;started=row.started||0;bootEnd=row.bootEnd||0;phase=row.phase||0;lastTick=row.lastTick||0;reason=row.reason||'';historyV=row.historyV||[];used=historyV.at(-1)||0;updateSettings();tick();publish();
+}
+let fitOn=false;
+function fit(value){
+ fitOn=value;$('editor').classList.toggle('fit',value);editor.wrap=value?'soft':'off';
+ $('fit').setAttribute('aria-pressed',String(value));editor.scrollLeft=0;renderCode();
+}
+$('fit').onclick=()=>fit(!fitOn);
+function full(on){
+ $('editor').classList.toggle('full',on);document.body.classList.toggle('fullMode',on);
+ txt('full',on?'Küçült':'Tam ekran');$('full').setAttribute('aria-pressed',String(on));
+ if(!on&&document.fullscreenElement===$('editor'))document.exitFullscreen().catch(()=>{});
+ requestAnimationFrame(syncScroll);
+}
+$('full').onclick=()=>{
+ const on=!$('editor').classList.contains('full');full(on);
+ if(on&&$('editor').requestFullscreen)$('editor').requestFullscreen().catch(()=>{});
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('editor').classList.contains('full'))full(false)});
+$('logout').addEventListener('click',()=>full(false));
+try{
+ const name=sessionStorage.getItem(sessionKey);
+ if(valid(name||'')){$('username').value=name;login(name,'',true)}
+}catch{}
 </script>
 </body></html>
 
