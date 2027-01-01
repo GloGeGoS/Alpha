@@ -52,6 +52,11 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
 #ruleBox{margin-top:20px}.rFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0 15px}.tItem{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.tItem:last-child{border:0;padding-bottom:0}.tItem .grow{flex:1 1 120px;overflow-wrap:anywhere}.tItem small{display:block;margin-top:4px}.tItem button{font-size:12px;padding:8px 10px}.tItem .row{gap:6px}.tEmpty{padding-top:15px}.tItem b{font-size:14px}#rList b{font:14px var(--mono);color:#9fbfff}
 @media(max-width:900px){.tGrid{grid-template-columns:1fr;gap:14px}.shell7 #tLog{height:38dvh;min-height:190px;padding:12px 14px;font-size:13px}.rFields{grid-template-columns:repeat(2,minmax(0,1fr))}#tForm{padding:9px 11px}#tInput{font-size:16px}#shortcuts{padding:10px}nav button{font-size:12px;padding-inline:5px;gap:5px}}
 @media(max-width:480px){nav{justify-content:space-between;gap:2px}nav button .icon{display:none}.rFields{grid-template-columns:1fr}.tItem button{padding:8px}.tGrid .padded{padding:16px}}
+.svTop{padding:16px 20px;align-items:flex-end}.svTop .grow{min-width:160px}.svTop select{margin-top:8px}.svTop button{min-height:41px}.svBlock,#svManager{margin-top:18px}
+.svGrid,.svTriple{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.svTriple{grid-template-columns:repeat(3,minmax(0,1fr))}#svFields{border:none;padding:0;margin:0;min-width:0}#svFields>.svTriple{margin-top:0}
+.svGrid .metric{margin-top:14px}.svGrid .track{margin:14px 0 0}.svGrid .track div{height:100%;transition:width .4s;border-radius:8px;background:#518eff}#svSB{background:#42d6b2}.svGrid .track .svHot,#svSB.svHot{background:var(--red)}.svNotice:not(:empty),#svProgress:not(:empty){margin:15px 0 0;line-height:1.55}
+#svBody .grow{flex:1 1 200px}.svBlock h2{margin-bottom:5px}#svEditor{width:min(1040px,96vw)}#svText{display:block;background:#080e18;border:1px solid var(--line);border-radius:10px;color:#e4ebf6;font:14px/1.65 var(--mono);width:100%;height:58dvh;resize:vertical;margin:16px 0;padding:14px;tab-size:4}
+@media(max-width:950px){nav{gap:5px}nav button{padding-inline:5px}}@media(max-width:690px){.svGrid,.svTriple{grid-template-columns:1fr;gap:12px}.svTop{padding:14px}.svGrid .metric{font-size:22px}#svBody .row button{font-size:12px;padding:9px}nav button .icon{display:none}nav button{padding-inline:3px;font-size:12px}nav{justify-content:space-between;gap:2px}.svTop button{width:100%}}
 </style></head><body>
 <div id="authView">
  <section class="scene"><div class="brand"><span class="mark"></span>Alpha</div><canvas id="art" aria-hidden="true"></canvas></section>
@@ -67,9 +72,39 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
 </div>
 <div id="app" hidden>
 <header><div class="brand"><span class="mark"></span>Alpha</div>
-<nav><button id="workTab" class="active"><i data-i="code"></i>Bot paneli</button><button id="terminalTab"><span aria-hidden="true" class="icon" style="font-family:var(--mono)">›_</span>Terminal</button><button id="adminTab" hidden><i data-i="sliders"></i>Yönetim</button></nav>
+<nav><button id="workTab" class="active"><i data-i="code"></i>Bot paneli</button><button id="serversTab"><i data-i="device"></i>Servers</button><button id="terminalTab"><span aria-hidden="true" class="icon" style="font-family:var(--mono)">›_</span>Terminal</button><button id="adminTab" hidden><i data-i="sliders"></i>Yönetim</button></nav>
 <div class="identity row"><button id="changePass" class="ghost" title="Şifre değiştir" aria-label="Şifre değiştir"><i data-i="lock"></i></button><span class="avatar" id="avatar"></span><b class="userName ellipsis" id="who"></b><button id="logout" class="ghost" aria-label="Çıkış yap" title="Çıkış yap"><i data-i="exit"></i></button></div></header>
 <main><div class="netinfo row wrap" id="noticeBar" hidden><span class="warn" id="networkInfo" role="status"></span><button id="retry" hidden>Tekrar dene</button><div class="row wrap" id="resolve" hidden><button id="pushBackup">Bu cihazdaki dosyayı kullan</button><button id="pullBackup">Kayıtlı dosyayı aç</button></div></div>
+<section id="servers" hidden>
+ <div class="between heading wrap"><h1>Servers</h1><span class="badge" id="svState"></span></div>
+ <div class="panel svTop row wrap">
+  <label class="grow">Base seç<select id="svPick" aria-label="Base seç"></select></label>
+ </div>
+ <p class="warn svNotice" id="svNotice" role="status"></p>
+ <div id="svEmpty" class="panel padded" hidden>Atanmış Base yok.</div>
+ <div id="svBody" hidden>
+  <div class="svGrid">
+   <section class="panel padded"><div class="between"><h3>Vfr kullanımı</h3><b id="svVP"></b></div>
+   <div class="metric"><span id="svV"></span><small id="svVC"></small></div><div class="track"><div id="svVB"></div></div></section>
+   <section class="panel padded"><div class="between"><h3>SNC kullanımı</h3><b id="svSP"></b></div>
+   <div class="metric"><span id="svS"></span><small id="svSC"></small></div><div class="track"><div id="svSB"></div></div></section>
+  </div>
+  <div class="panel padded between wrap svBlock">
+   <div class="grow"><h2 class="ellipsis" id="svTitle"></h2><small id="svUp"></small></div>
+   <div class="row wrap"><button class="primary" id="svStart"><i data-i="play"></i>Başlat</button><button id="svStop"><i data-i="stop"></i>Durdur</button><button id="svRestart"><i data-i="restart"></i>Yeniden başlat</button></div>
+  </div>
+  <p id="svAlarm" class="alert" role="alert" hidden></p>
+  <section class="panel padded svBlock">
+   <div class="between wrap"><div><h2>Dosyalar</h2><small>Dosya başına en fazla 32 MB</small></div>
+   <button id="svUpload" class="primary"><i data-i="upload"></i>Dosya yükle</button><input id="svFile" type="file" hidden></div>
+   <div id="svProgress" role="status" class="muted" aria-live="polite"></div>
+   <div id="svFiles"></div>
+  </section>
+ </div>
+</section>
+<dialog id="svEditor"><form id="svEditForm"><div class="between"><h2 class="ellipsis" id="svEditTitle"></h2><button type="button" class="ghost" id="svEditClose">Kapat</button></div>
+<textarea id="svText" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Sunucu dosyası"></textarea>
+<div class="between wrap"><small id="svEditMsg" role="status"></small><button class="primary" id="svEditSave">Kaydet</button></div></form></dialog>
 <div id="work">
 <div class="between heading"><h1>Bot paneli</h1><span id="connection" class="badge"></span></div>
 <div class="layout">
@@ -137,7 +172,26 @@ dialog{width:min(465px,94vw);padding:22px;border-radius:16px;border:1px solid #3
 <div class="controls"><button id="remoteStart">Başlat</button><button id="remoteStop">Durdur</button><button id="remoteReset">Yeniden başlat</button><button id="force" class="danger">Botu çökert</button></div>
 <div class="divider"></div><div class="between"><h3>Hesaplar</h3><span id="count" class="muted"></span></div>
 <div class="members" id="members"></div></section>
-</div><section class="panel" id="ruleBox">
+</div><section class="panel" id="svManager">
+ <div class="between wrap"><h2>Base yönetimi</h2><small id="svAdminStatus" role="status"></small></div>
+ <form id="svPlan">
+  <div class="svGrid"><label>Kullanıcı<select id="svUser" required></select></label><label>Base<select id="svAdminPick"></select></label></div>
+  <fieldset id="svFields" disabled>
+  <div class="svTriple">
+  <label>Base adı<input id="svAdminName" maxlength="48" required placeholder="Gekobase"></label>
+  <label>Vfr kapasitesi (GB)<input id="svCap" type="number" min="0.01" max="4096" step="0.01" value="6" required></label>
+  <label>SNC sınırı (MB/sn)<input id="svRate" type="number" min="1" max="1000000" value="400" required></label></div>
+  <div class="svGrid">
+  <label>En düşük Vfr (%)<input id="svVMin" type="number" min="0" max="100" required value="30"></label>
+  <label>En yüksek Vfr (%)<input id="svVMax" type="number" min="0" max="100" required value="55"></label>
+  <label>En düşük SNC (%)<input id="svSMin" type="number" min="0" max="100" required value="15"></label>
+  <label>En yüksek SNC (%)<input id="svSMax" type="number" min="0" max="100" required value="40"></label>
+  </div>
+  <div class="row wrap"><button class="primary" id="svAssign">Base ata</button><span id="svPlanInfo" class="muted"></span></div>
+  </fieldset>
+ </form>
+</section>
+<section class="panel" id="ruleBox">
  <div class="between wrap"><h2>Terminal komutları</h2><span id="rScope" class="muted"></span></div>
  <form id="rForm">
  <div class="rFields">
@@ -605,6 +659,7 @@ function updateSettings(){
  refresh();
 }
 function tab(on){
+ servers9.hide();
  show("terminal",false);$("terminalTab").classList.remove("active");
  if(on&&!admin)return;
  show('admin',on);show('work',!on);$('adminTab').classList.toggle('active',on);$('workTab').classList.toggle('active',!on);
@@ -620,7 +675,7 @@ function fill(){
  $('enabled').checked=values.enabled;
 }
 function renderMembers(){
- if(!admin)return;
+ if(!admin)return;servers9.users();
  let target=$('target'),old=target.value||'global',members=$('members');
  const users=Object.entries(displayRows()).sort((a,b)=>a[1].name.localeCompare(b[1].name,'tr'));
  target.replaceChildren(new Option('Açık botların tümü','global'));
@@ -756,9 +811,10 @@ async function enter(name,account,migrate){
  },err=>networkIssue(c,err));
  if(c.pendingFile||(!file&&docFile))queueBackup('file');
  else if(docFile&&localRow?.at>(c.remote.state?.at||0))queueBackup('state');
- show('authView',false);show('app');tab(admin);fill();refresh();init7(c);
+ show('authView',false);show('app');tab(admin);fill();refresh();init7(c);servers9.init(c);
 }
 function clearSession(){
+ servers9.close();
  close7();
  clearTimeout(backupTimer);stopAudio();
  cloud?.off?.();cloud=null;admin=false;uid=user='';session++;
@@ -1100,7 +1156,7 @@ async function execute7(raw,manual=false){
   }
   if(['temizle','clear'].includes(key))return $('tLog').replaceChildren();
   if(['yardim','help'].includes(key)){
-   lines7('durum · sistem · vfr · başlat · durdur · yeniden başlat\nprogramlar · kur <ad> · çalıştır <ad> · sil <ad> · temizle\nÖrnek   kur Pulse  →  çalıştır Pulse');
+   lines7('durum · sistem · vfr · başlat · durdur · yeniden başlat\nprogramlar · kur <ad> · çalıştır <ad> · sil <ad> · temizle');
    if(admin&&allRules7().length)lines7('Komutlar  '+allRules7().map(x=>x.key).join(' · '));return;
   }
   if(['durum','sistem','vfr'].includes(key))return report7(key==='vfr'?'usage':key==='sistem'?'report':'state');
@@ -1132,6 +1188,7 @@ $('tInput').onkeydown=e=>{
 };
 $('tClear').onclick=()=>$('tLog').replaceChildren();
 $('terminalTab').onclick=()=>{
+ servers9.hide();
  if(!uid)return;
  show('work',false);show('admin',false);show('terminal');
  for(const id of ['workTab','adminTab'])$(id).classList.remove('active');
@@ -1235,6 +1292,284 @@ function close7(){
  for(const id of ['tLog','pList','pCatalog','shortcuts','rList'])$(id).replaceChildren();
  $('tInput').value='';show('terminal',false);
 }
+
+const servers9=(()=>{
+const limit=32*1024*1024,chunk=768*1024,defaults9={vMin:30,vMax:55,sMin:15,sMax:40};
+let c,fb,db,own=[],files=[],selected='',editing=null,busy=false,off=[],adminOff,fileOff,target='',plans=[],preferred='',lastAlarm='',crashing='',fileReady=false;
+const bases=id=>fb.collection(db,'alphaServersV1',id,'bases');
+const base=()=>fb.doc(bases(c.accountId),selected);
+const cur=()=>own.find(x=>x.id===selected);
+const rows=s=>s.docs.map(d=>({...d.data({serverTimestamps:'estimate'}),id:d.id})).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+const pick=(id,arr,value,empty)=>{const el=$(id);el.replaceChildren(...(empty?[new Option(empty,'')]:[]),...arr.map(x=>new Option(x.name,x.id)));el.value=arr.some(x=>x.id===value)?value:empty?'':arr[0]?.id||'';return el.value};
+function err(e){return e.code==='permission-denied'?(admin?'Servers için Firestore kurallarını güncelle.':'Sunucu erişimine izin verilmedi.'):e.code?backupError(e):e.message}
+function notice(e){txt('svNotice',err(e))}
+function showTab(){
+ if(!uid)return;
+ for(const key of ['work','admin','terminal']){show(key,false);$(key+'Tab').classList.remove('active')}
+ show('servers');$('serversTab').classList.add('active');paint();
+}
+$('serversTab').onclick=showTab;
+function hide(){show('servers',false);$('serversTab').classList.remove('active')}
+function close(){
+ off.forEach(fn=>fn());off=[];adminOff?.();fileOff?.();adminOff=fileOff=null;hide();
+ own=[];files=[];plans=[];target=selected=preferred=crashing=lastAlarm='';editing=null;c=null;busy=false;
+ for(const key of ['svPick','svAdminPick','svUser','svFiles'])$(key).replaceChildren();
+ for(const key of ['svNotice','svProgress','svAdminStatus','svText'])txt(key,'');
+ $('svText').value='';$('svFields').disabled=true;show('svBody',false);show('svEmpty',false);
+}
+function init(client){
+ close();c=client;fb=c.fb;db=c.db;preferred=getLocal('server9:'+c.accountId,'');
+ txt('svNotice','Base listesi yükleniyor…');users();
+ off.push(fb.onSnapshot(bases(c.accountId),{includeMetadataChanges:true},snap=>{
+  if(c!==client||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+  own=rows(snap);txt('svNotice','');
+  const next=pick('svPick',own,preferred||selected,own.length?null:'Base yok');
+  preferred='';if(next!==selected)select(next);else{renderFiles();paint()}
+  show('svBody',!!next);show('svEmpty',!next);$('svPick').disabled=!next||busy;
+ },e=>{if(c===client){notice(e)}}));
+}
+function select(id){
+ fileOff?.();selected=id;files=[];fileReady=false;txt('svProgress','');renderFiles();paint();
+ if(!id)return;
+ setLocal('server9:'+c.accountId,id);const client=c;
+ fileOff=fb.onSnapshot(fb.collection(base(),'files'),{includeMetadataChanges:true},snap=>{
+  if(c!==client||id!==selected||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+  files=rows(snap);fileReady=true;renderFiles();paint()
+ },notice);
+}
+$('svPick').onchange=e=>select(e.target.value);
+function users(){
+ if(!admin||!c)return;
+ const list=Object.entries(directory).map(([id,x])=>({id,name:x.name})).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+ pick('svUser',list,target,'Hesap seç');
+}
+function watchPlans(id){
+ if(!admin||!c)return;
+ adminOff?.();target=id;plans=[];pick('svAdminPick',[],'','Yeni Base');$('svFields').disabled=true;txt('svAdminStatus','');fillPlan();
+ if(!id)return;
+ const client=c;
+ adminOff=fb.onSnapshot(bases(id),{includeMetadataChanges:true},snap=>{
+  if(c!==client||target!==id||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+  const before=$('svAdminPick').value;plans=rows(snap);
+  pick('svAdminPick',plans,before,'Yeni Base');$('svFields').disabled=false;
+  if(!$('svFields').contains(document.activeElement))fillPlan()
+ },e=>{txt('svAdminStatus',err(e))});
+}
+$('svUser').onchange=e=>watchPlans(e.target.value);
+const fields9={name:'svAdminName',vfr:'svCap',snc:'svRate',vMin:'svVMin',vMax:'svVMax',sMin:'svSMin',sMax:'svSMax'};
+function fillPlan(){
+ const d=plans.find(x=>x.id===$('svAdminPick').value);
+ const v=d||{...defaults9,name:'',vfr:6,snc:400};
+ for(const [k,id] of Object.entries(fields9))$(id).value=v[k];
+ txt('svAssign',d?'Ayarları kaydet':'Base ata');txt('svPlanInfo',d?d.name+' · '+stateNames[d.state]:'');
+}
+$('svAdminPick').onchange=()=>{fillPlan();txt('svAdminStatus','')};
+async function create(owner,v){
+ if(!admin)return;
+ if(!v.name)throw Error('Base adını gir.');
+ const ref=fb.doc(bases(owner));
+ await timeout(fb.setDoc(ref,{...v,state:'stopped',started:null,active:'',updated:fb.serverTimestamp()}));
+ return ref.id;
+}
+$('svPlan').onsubmit=async e=>{
+ e.preventDefault();if(!admin||!target)return;
+ const owner=target,id=$('svAdminPick').value,v={};
+ for(const [k,f] of Object.entries(fields9))v[k]=k==='name'?$(f).value.trim():Number($(f).value);
+ if(!v.name||plans.some(x=>x.id!==id&&norm7(x.name)===norm7(v.name)))return txt('svAdminStatus','Farklı bir Base adı gir.');
+ if(v.vMin>v.vMax||v.sMin>v.sMax)return txt('svAdminStatus','Alt sınır üst sınırı geçemez.');
+ $('svAssign').disabled=true;
+ try{
+  if(id)await timeout(fb.updateDoc(fb.doc(bases(owner),id),{...v,updated:fb.serverTimestamp()}));
+  else{
+   const newId=await create(owner,v);
+   if(owner===target){
+    if(!plans.some(x=>x.id===newId))plans.push({...v,id:newId,state:'stopped'});
+    pick('svAdminPick',plans,newId,'Yeni Base');fillPlan();
+   }
+  }
+  if(owner===target)txt('svAdminStatus',v.name+(id?' güncellendi.':' atandı.'));
+ }catch(e){txt('svAdminStatus',err(e))}finally{$('svAssign').disabled=false}
+};
+function meter(key,n,cap,unit){
+ txt('sv'+key+'P','%'+n);txt('sv'+key,tr(n*cap/100));txt('sv'+key+'C',' / '+tr(cap)+' '+unit);
+ const bar=$('sv'+key+'B');bar.style.width=n+'%';bar.classList.toggle('svHot',n>=95)
+}
+function paint(){
+ const d=cur();if(!d){txt('svState','');return}
+ const running=d.state==='running',crash=d.state==='crashed';
+ const age=running?Math.max(0,Math.floor((Date.now()-(d.started?.toMillis?.()||Date.now()))/1000)):0;
+ const cycle=(n,len)=>1-Math.abs((n%(len*2))/len-1);
+ const v=crash?100:running?Math.round(d.vMin+(d.vMax-d.vMin)*cycle(age,12)):0;
+ const s=running?Math.round(d.sMin+(d.sMax-d.sMin)*cycle(age+3,8)):0;
+ const current=files.find(f=>f.id===d.active);
+ if(running&&v>=100&&crashing!==selected&&navigator.onLine){
+  const id=selected,ref=base();crashing=id;
+  fb.runTransaction(db,async tx=>{
+   const b=(await tx.get(ref)).data();
+   if(b.state==='running'&&b.vMax===100&&b.started?.isEqual(d.started))tx.update(ref,{state:'crashed',updated:fb.serverTimestamp()})
+  }).catch(notice).finally(()=>{if(crashing===id)crashing=''})
+ }
+ if($('servers').hidden)return;
+ badge('svState',running?'Çalışıyor':crash?'Çöktü':'Durduruldu',running?'ok':crash?'fail':'warn');
+ meter('V',v,d.vfr,'GB');meter('S',s,d.snc,'MB/sn');
+ txt('svTitle',current?.name||'Dosya seçilmedi');txt('svUp',d.name+' · '+clock(age));
+ show('svAlarm',crash||s===100);txt('svAlarm',crash?'Vfr kapasitesi doldu. Sunucu durdu.':s===100?'SNC sınırına ulaşıldı. İşlem hızı sınırlandı.':'');
+ if(crash&&lastAlarm!==d.id){lastAlarm=d.id;if(!alarmMuted)soundAlarm()}
+ if(!crash&&lastAlarm===d.id)lastAlarm='';
+ $('svStart').disabled=busy||!current||running;$('svRestart').disabled=busy||!current;$('svStop').disabled=busy||!running;
+}
+setInterval(()=>{if(c&&selected)paint()},1000);
+async function control(action){
+ const d=cur();if(!d||busy)return;
+ const running=action!=='stop';
+ if(running&&!files.some(f=>f.id===d.active))return toast('Önce dosya seç.');
+ try{await timeout(fb.updateDoc(base(),{state:running?'running':'stopped',started:running?fb.serverTimestamp():null,updated:fb.serverTimestamp()}))}
+ catch(e){notice(e)}
+}
+$('svStart').onclick=()=>control('start');$('svStop').onclick=()=>control('stop');$('svRestart').onclick=()=>control('restart');
+function renderFiles(){
+ const list=$('svFiles'),d=cur();list.replaceChildren();
+ if(!d)return;
+ $('svUpload').disabled=busy||!fileReady;
+ if(!files.length)list.append(element7('p',fileReady?'Henüz dosya yok.':'Dosyalar yükleniyor…','muted tEmpty'));
+ for(const f of files){
+  const current=f.id===d.active;
+  const actions=[button7(current?'Seçili':'Seç',()=>choose(f),current?'ok':''),
+   button7('Düzenle',()=>read(f,true)),button7('İndir',()=>read(f,false)),button7('Sil',()=>remove(f),'danger')];
+  actions.forEach((b,i)=>b.disabled=busy||(i===0&&(current||d.state==='running'))||(current&&d.state==='running'&&[1,3].includes(i)));
+  item7('svFiles',f.name,formatBytes(f.size),...actions);
+ }
+}
+function progress(t){txt('svProgress',t);if($('svEditor').open)txt('svEditMsg',t)}
+async function task(fn){
+ if(busy||!selected)return;
+ if(!navigator.onLine)return progress('İnternet bağlantısı gerekiyor.');
+ busy=true;paint();renderFiles();
+ for(const k of ['svPick','svEditSave','svEditClose','logout'])$(k).disabled=true;
+ try{await fn(base())}catch(e){progress(err(e))}
+ finally{
+  busy=false;for(const k of ['svPick','svEditSave','svEditClose','logout'])$(k).disabled=false;renderFiles();paint()
+ }
+}
+function choose(f){
+ return task(async ref=>{
+  await fb.runTransaction(db,async tx=>{
+   const d=(await tx.get(ref)).data();
+   if(d.state==='running')throw Error('Önce sunucuyu durdur.');
+   if(!(await tx.get(fb.doc(ref,'files',f.id))).exists())throw Error('Dosya bulunamadı.');
+   tx.update(ref,{active:f.id,state:'stopped',started:null,updated:fb.serverTimestamp()})
+  });progress(f.name+' seçildi.');
+ })
+}
+const piece=(ref,f,i)=>fb.doc(ref,'chunks',f.rev+'_'+i);
+async function discard(ref,f){
+ if(!f?.count)return;
+ const batch=fb.writeBatch(db);
+ for(let i=0;i<f.count;i++)batch.delete(piece(ref,f,i));
+ await batch.commit();
+}
+async function save(ref,name,blob,old){
+ if(blob.size>limit)throw Error('Dosya 32 MB sınırını aşıyor.');
+ if(!name||name.length>255)throw Error('Dosya adı en fazla 255 karakter olmalı.');
+ const d=cur();
+ if(old&&d.state==='running'&&old.id===d.active)throw Error('Kaydetmeden önce sunucuyu durdur.');
+ const fref=old?fb.doc(ref,'files',old.id):fb.doc(fb.collection(ref,'files'));
+ const file={name,size:blob.size,rev:fb.doc(fb.collection(ref,'files')).id,count:Math.ceil(blob.size/chunk),updated:fb.serverTimestamp()};
+ progress('Kaydediliyor… %0');
+ try{
+  for(let i=0;i<file.count;i+=5){
+   const batch=fb.writeBatch(db),end=Math.min(i+5,file.count);
+   for(let j=i;j<end;j++){
+    const a=new Uint8Array(await blob.slice(j*chunk,(j+1)*chunk).arrayBuffer());
+    batch.set(piece(ref,file,j),{bytes:fb.Bytes.fromUint8Array(a)})
+   }
+   await batch.commit();progress('Kaydediliyor… %'+Math.floor(end/file.count*99))
+  }
+  await fb.runTransaction(db,async tx=>{
+   const current=(await tx.get(ref)).data();
+   if(old){
+    const prev=(await tx.get(fref)).data();
+    if(prev?.rev!==old.rev)throw Error('Dosya başka bir oturumda değişti. Yeniden aç.');
+    if(current.state==='running'&&current.active===old.id)throw Error('Kaydetmeden önce sunucuyu durdur.');
+   }
+   tx.set(fref,file);
+   if(!current.active)tx.update(ref,{active:fref.id,updated:fb.serverTimestamp()});
+  });
+ }catch(e){
+  if(navigator.onLine)try{
+   const check=await fb.getDocFromServer(fref);
+   if(check.data()?.rev!==file.rev)await discard(ref,file);
+  }catch{}
+  throw e
+ }
+ progress(name+' kaydedildi · '+formatBytes(blob.size));
+ if(old)await discard(ref,old).catch(()=>{});
+}
+$('svUpload').onclick=()=>$('svFile').click();
+$('svFile').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>limit)return progress('Dosya 32 MB sınırını aşıyor.');
+ const old=files.find(x=>x.name===f.name);
+ if(old&&!confirm('Aynı adlı dosya değiştirilsin mi?'))return;
+ task(ref=>save(ref,f.name,f,old))
+};
+async function load(ref,f){
+ if(f.count!==Math.ceil(f.size/chunk)||f.size>limit||!/^[a-zA-Z0-9]{20}$/.test(f.rev))throw Error('Dosya bilgileri geçersiz.');
+ const parts=[];progress('Dosya açılıyor…');
+ for(let i=0;i<f.count;i+=5){
+  const group=await Promise.all(Array.from({length:Math.min(5,f.count-i)},(_,j)=>fb.getDocFromServer(piece(ref,f,i+j))));
+  for(const snap of group){
+   if(!snap.exists())throw Error('Dosya değişmiş olabilir. Tekrar aç.');
+   parts.push(snap.data().bytes.toUint8Array())
+  }
+  progress('Okunuyor… %'+Math.floor(parts.length/f.count*100))
+ }
+ const blob=new Blob(parts,{type:'application/octet-stream'});
+ if(blob.size!==f.size)throw Error('Eksik dosya.');
+ return blob;
+}
+function read(f,edit){
+ return task(async ref=>{
+  const blob=await load(ref,f);
+  if(!edit){download(blob,f.name);progress(f.name+' indirmeye hazır.');return}
+  const bytes=new Uint8Array(await blob.arrayBuffer());let text;
+  try{
+   text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+   if(text.includes('\0'))throw Error();
+  }catch{throw Error('Yalnızca UTF-8 metin dosyaları düzenlenebilir. Dosyayı indirebilirsin.')}
+  editing={f,eol:text.includes('\r\n')?'\r\n':text.includes('\r')?'\r':'\n',bom:bytes[0]===239&&bytes[1]===187&&bytes[2]===191};
+  progress('');txt('svEditTitle',f.name);txt('svEditMsg',formatBytes(f.size));$('svText').value=text;
+  $('svEditor').showModal();
+ })
+}
+$('svEditor').oncancel=e=>{if(busy)e.preventDefault()};
+$('svEditor').onclose=()=>{editing=null;$('svText').value=''};
+$('svEditClose').onclick=()=>$('svEditor').close();
+$('svEditForm').onsubmit=e=>{
+ e.preventDefault();if(!editing)return;
+ const {f,bom,eol}=editing;
+ const blob=new Blob([bom?'\ufeff':'',$('svText').value.replace(/\n/g,eol)]);
+ task(async ref=>{await save(ref,f.name,blob,f);$('svEditor').close()})
+};
+function remove(f){
+ if(!confirm(f.name+' kalıcı olarak silinsin mi?'))return;
+ task(async ref=>{
+  const fileRef=fb.doc(ref,'files',f.id);
+  await fb.runTransaction(db,async tx=>{
+   const d=(await tx.get(ref)).data(),latest=(await tx.get(fileRef)).data();
+   if(latest?.rev!==f.rev)throw Error('Dosya değişti. Tekrar dene.');
+   if(d.active===f.id){
+    if(d.state==='running')throw Error('Önce sunucuyu durdur.');
+    tx.update(ref,{active:'',state:'stopped',started:null,updated:fb.serverTimestamp()})
+   }
+   tx.delete(fileRef)
+  });
+  await discard(ref,f);progress(f.name+' silindi.')
+ })
+}
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+return {init,close,users,hide};
+})();
 
 try{
  const name=sessionStorage.getItem(sessionKey);
